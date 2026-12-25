@@ -1,0 +1,50 @@
+let
+    Origen = Excel.CurrentWorkbook(){[Name="Tabla3"]}[Content],
+    #"Filas agrupadas" = Table.Group(Origen, 
+    {"Año", 
+    "Ramo o Subramo", 
+    "Tipo de Vehículo", 
+    "Tipo de Registro", 
+    "Cobertura_cnsf", 
+    "Moneda", 
+    "Cve Esq 1", 
+    "Cve Esq 2", 
+    "Cve Esq 3", 
+    "DRPajustada", 
+    "Suma_LMR", 
+    "DPajustada"}, 
+    {
+        {"Sum_aseg", each List.Sum([Asegurados]), type any}, 
+        {"Sum_PEAn", each List.Sum([Suma_PEA]), type any}, 
+        {"Cont_asegxcert", each Table.RowCount(_), Int64.Type},
+        {"IdsOrigen", each Text.Combine([IdsOrigen], "|"), type text},
+        {"NumIdsOrigen", each List.Sum([NumIdsOrigen]), Int64.Type}
+    }
+    ),
+    #"Filas ordenadas" = Table.Sort(#"Filas agrupadas",{{"Año", Order.Ascending}}),
+    Redondeado = Table.TransformColumns(#"Filas ordenadas",{{"Sum_PEAn", each Number.Round(_, 2), type number}}),
+    Redondeado1 = Table.TransformColumns(Redondeado,{{"DRPajustada", each Number.Round(_, 2), type number}}),
+    Redondeado2 = Table.TransformColumns(Redondeado1,{{"Suma_LMR", each Number.Round(_, 2), type number}}),
+    Redondeado3 = Table.TransformColumns(Redondeado2,{{"DPajustada", each Number.Round(_, 2), type number}}),
+    #"Columnas reordenadas" = Table.ReorderColumns(Redondeado3,
+    {"Año", 
+    "Ramo o Subramo", 
+    "Tipo de Vehículo", 
+    "Tipo de Registro", 
+    "Cobertura_cnsf", 
+    "Moneda", 
+    "Cve Esq 1", 
+    "Cve Esq 2", 
+    "Cve Esq 3", 
+    "Sum_aseg", 
+    "Sum_PEAn", 
+    "DRPajustada", 
+    "Suma_LMR", 
+    "DPajustada", 
+    "Cont_asegxcert",
+    "IdsOrigen",
+    "NumIdsOrigen"
+    }
+    )
+in
+    #"Columnas reordenadas"
