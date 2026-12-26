@@ -255,3 +255,156 @@ RR4_NOVIEMBRE_2026 = function(x){
   x = x%>%distinct()
   return(x)
 }
+
+
+Agrupacion_ACC_NOVIEMBRE_2026 = function(x){
+  Resumen <- x %>%
+    group_by(
+      poliza,
+      asegurado,
+      consecutivo,
+      Año,
+      `Ramo o Subramo`,
+      Edad,
+      `Tipo de Registro`,
+      Cobertura,
+      Cobertura_cnsf,
+      Moneda,
+      `Cve Esq 1`,
+      `Cve Esq 2`,
+      `Cve Esq 3`,
+      `Responsabilidad Ilimitada`
+    ) %>%
+    summarise(
+      Asegurados = sum(`Núm Asegurados`, na.rm = TRUE),
+      Asegurados_1  = paste0(`No. Asegurados`, collapse = "|"),
+      Reg = paste0(idRegistro, collapse = "|"),
+      inicio_vig=first(inicio_vig),
+      Fin_vig =first(Fin_vig),
+      Suma_PE     = sum(`Prima emitida`, na.rm = TRUE),
+      Suma_PE_DRP = sum(`Prima emitida*DurRem`, na.rm = TRUE),
+      Suma_LMR    = sum(LMR, na.rm = TRUE),
+      Suma_PE_DP  = sum(`Prima emitida*DurProm`, na.rm = TRUE),
+      Suma_PEA    = sum(`Prima Emitida Directa Anualizada`, na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    mutate(
+      DRPajustada = Suma_PE_DRP / Suma_PE,
+      DPajustada  = Suma_PE_DP / Suma_PE,
+      Rangos      = floor((Suma_LMR - 1) / 100000 + 1) * 100000,
+      DRPajustada = round(DRPajustada, 2),
+      DPajustada  = round(DPajustada, 2),
+      Suma_PEA    = round(Suma_PEA, 2),
+      Suma_LMR    = round(Suma_LMR, 2)
+    )
+  return(Resumen)
+}
+RR4_ACC_NOVIEMBRE_2026 = function(x){
+  Resumen <- x %>%
+    group_by(
+      poliza,
+      asegurado,
+      consecutivo,
+      Año,
+      `Ramo o Subramo`,
+      Edad,
+      `Tipo de Registro`,
+      Cobertura_cnsf,
+      Moneda,
+      `Cve Esq 1`,
+      `Cve Esq 2`,
+      `Cve Esq 3`,
+      `Responsabilidad Ilimitada`
+    ) %>%
+    summarise(
+      Asegurados  = max(`Asegurados`, na.rm = TRUE),
+      Reg = paste0(Reg, collapse = "|"),
+      inicio_vig=first(inicio_vig),
+      Fin_vig =first(Fin_vig),
+      Suma_PE     = sum(`Suma_PE`, na.rm = TRUE),
+      Suma_PE_DRP = sum(`Suma_PE_DRP`, na.rm = TRUE),
+      Suma_LMR    = sum(Suma_LMR, na.rm = TRUE),
+      Suma_PE_DP  = sum(`Suma_PE_DP`, na.rm = TRUE),
+      Suma_PEA    = sum(`Suma_PEA`, na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    mutate(
+      DRPajustada = Suma_PE_DRP / Suma_PE,
+      DPajustada  = Suma_PE_DP / Suma_PE,
+      Rangos      = floor((Suma_LMR - 1) / 100000 + 1) * 100000,
+      DRPajustada = round(DRPajustada, 2),
+      DPajustada  = round(DPajustada, 2),
+      Suma_PEA    = round(Suma_PEA, 2),
+      Suma_LMR    = round(Suma_LMR, 2)
+    )
+  
+
+  
+  Resumen <- Resumen%>%
+    group_by(
+      Año,
+      `Ramo o Subramo`,
+      Edad,
+      `Tipo de Registro`,
+      Cobertura_cnsf,
+      Moneda,
+      `Cve Esq 1`,
+      `Cve Esq 2`,
+      `Cve Esq 3`,
+      DRPajustada,
+      Suma_LMR,
+      DPajustada,
+      `Responsabilidad Ilimitada`
+      #inicio_vig,
+      #Fin_vig
+    ) %>%
+    summarise(
+      inicio_vig=first(inicio_vig),
+      Fin_vig =first(Fin_vig),
+      Reg = paste0(Reg, collapse = "|"),
+      Cobertura_D = paste0(poliza, collapse = "|"),
+      Consecutivo = paste0(asegurado, collapse = "|"),
+      Suma_aseg      = sum(Asegurados, na.rm = TRUE),
+      Suma_PEAn      = sum(Suma_PEA, na.rm = TRUE),
+      Cont_asegxcert = n(),
+      NumIdsOrigen = stringr::str_count(Reg, fixed("|")) + 1,
+      .groups = "drop"
+    ) %>%
+    arrange(Año) %>%
+    mutate(
+      Suma_PEAn   = round(Suma_PEAn, 2),
+      DRPajustada = round(DRPajustada, 2),
+      DPajustada  = round(DPajustada, 2),
+      Suma_LMR    = round(Suma_LMR, 2)
+    ) %>%
+    select(
+      Año,
+      Reg,
+      Cobertura_D,
+      Consecutivo,
+      `Ramo o Subramo`,
+      Edad,
+      `Tipo de Registro`,
+      Cobertura_cnsf,
+      Moneda,
+      `Cve Esq 1`,
+      `Cve Esq 2`,
+      `Cve Esq 3`,
+      Cont_asegxcert,
+      Suma_PEAn,
+      inicio_vig,
+      Fin_vig,
+      DRPajustada,
+      Suma_LMR,
+      DPajustada,
+      `Responsabilidad Ilimitada`,
+      Suma_aseg,
+      NumIdsOrigen
+    )
+  x = Resumen
+  x$Exposicion = mapply(function(fecha_ini, fecha_fin){return(dias_por_anio(fecha_ini, fecha_fin)[1])},fecha_ini=x$inicio_vig, fecha_fin = x$Fin_vig)
+  x$Anio = mapply(function(fecha_ini, fecha_fin){return(dias_por_anio(fecha_ini, fecha_fin)[2])},fecha_ini=x$inicio_vig, fecha_fin = x$Fin_vig)
+  #x=x%>%select(-`inicio_vig`,-Fin_vig)
+  x = x%>%distinct()
+  return(x)
+}
