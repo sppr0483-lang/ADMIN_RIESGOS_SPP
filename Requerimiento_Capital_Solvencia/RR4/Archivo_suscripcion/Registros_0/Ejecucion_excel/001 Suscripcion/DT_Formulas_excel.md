@@ -1,5 +1,5 @@
 
-Sean los campos:
+#Diversos Técnicos
 
 # Trazabilidad de campos de Excel (A:AX)
 
@@ -93,45 +93,3 @@ Las fórmulas se transcriben sin alterar su lógica y corresponden a la fila 2.
 9. Se recomienda conservar tipos de datos de identificadores, fechas e importes durante la reproducción del proceso.
 
 > **Alcance:** esta documentación describe la estructura y las reglas suministradas; no constituye una validación independiente de su corrección técnica o de los resultados.
-
-
-\begin{itemize}
-    \item \textbf{SA aplicable:}
-    \texttt{SI(AK2="Facultativo",AI2,N2)}
-
-    \item \textbf{LMR aplicable:}
-    \texttt{SI(AK2="Facultativo",AJ2,AA2)}
-
-    \item \textbf{Signo No. Asegurados:}
-    \texttt{SI(D2="A",AH2,-AH2)}
-
-    \item \textbf{Identificador T\_CON\_REAS:}
-    \texttt{SI(AK2="Facultativo",0,1)}
-
-    \item \textbf{TC Prima:}
-    \texttt{REDONDEAR(AA2/N2,4)}
-
-    \item \textbf{TC LMR de SA MAX:}
-    \texttt{REDONDEAR(AA2/N2,4)}
-
-    \item \textbf{TC LMR de SA global:}
-    \texttt{REDONDEAR(AJ2/AI2,4)}
-
-    \item \textbf{Rec PEA:}
-    \texttt{(M2/(K2-J2))*365}
-
-    \item \textbf{Dif. PEA:}
-    \texttt{Y2-AS2}
-
-    \item \textbf{Val Pol Vigor Ini:}
-    \texttt{SI(J2>FECHA(O2,11,30),1,0)}
-
-    \item \textbf{Val Pol Vigor Fin:}
-    \texttt{SI(K2<=FECHA(O2,11,30),1,0)}
-
-    \item \textbf{Cong End Neg:}
-    \texttt{SI(Y(D2="D",O(L2>0,AI2>0)),1,0)}
-
-    \item \textbf{Cong End Pos:}
-    \texttt{SI(Y(D2<>"D",O(L2<0,AI2<0)),1,0)}
-\end{itemize}
